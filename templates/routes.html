@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Route Scenarios · SwiftShip{% endblock %}
+{% block breadcrumb %}ROUTE INSIGHTS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Scenario planning</div><h1>Route & traffic insights</h1><p>Compare model estimates at different traffic levels for a supplied distance.</p></div><span class="pill">Illustrative · no live maps</span></div>
+<div class="notice">Pickup and destination are labels only. No geocoding, route calculation, live traffic, or mapping API is connected. The illustration is schematic; only the supplied distance and model inputs affect the estimates.</div>
+<div class="grid two-col" style="margin-top:16px">
+  <section class="form-card">
+    <h2>Build a route scenario</h2>{% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="form-grid">
+        <div class="field"><label for="pickup">Pickup location</label><input id="pickup" name="pickup" maxlength="120" required value="{{ route_values.pickup }}" placeholder="Starting point"></div>
+        <div class="field"><label for="destination">Destination</label><input id="destination" name="destination" maxlength="120" required value="{{ route_values.destination }}" placeholder="Delivery point"></div>
+        {% set bounds = numeric_bounds.distance_km %}<div class="field"><label for="distance_km">Distance (km)</label><input id="distance_km" name="distance_km" type="number" min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="any" required value="{{ route_values.distance_km }}"></div>
+        <div class="field"><label for="traffic_level">Current traffic assumption</label><select id="traffic_level" name="traffic_level">{% for option in choices.traffic_level %}<option value="{{ option }}" {% if route_values.traffic_level == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+      </div>
+      {% for field in ["preparation_time_min","courier_experience_yrs","weather","time_of_day","vehicle_type"] %}<input type="hidden" name="{{ field }}" value="{{ route_values[field] }}">{% endfor %}
+      <div class="form-actions"><button class="button" type="submit">Compare traffic scenarios</button></div>
+      <p class="footnote">Other delivery inputs use the dataset median or most common value. Low, medium, and high traffic scenarios are compared using the same fitted model.</p>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Route preview</h2><p>{% if route_result %}{{ route_result.pickup }} → {{ route_result.destination }}{% else %}Schematic route visualization{% endif %}</p></div></div>
+    <div class="route-visual"><svg viewBox="0 0 600 220" role="img" aria-label="Illustrative route, not a mapped route"><path d="M75 160 C130 45, 205 190, 285 105 S420 35, 510 80" class="route-path"/><circle cx="75" cy="160" r="13" fill="#7779f4"/><circle cx="510" cy="80" r="13" fill="#12b9cf"/><circle cx="285" cy="105" r="7" fill="#c6c8ff"/><text x="54" y="195" fill="#bac5d7" font-size="12">PICKUP</text><text x="478" y="119" fill="#bac5d7" font-size="12">DROP-OFF</text></svg></div>
+    <p class="footnote">Illustration is decorative and does not represent actual geography or a road network.</p>
+  </section>
+</div>
+{% if route_result %}
+<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Traffic scenario estimates</h2><p>{{ route_result.pickup }} to {{ route_result.destination }} · same distance and other delivery inputs</p></div><span class="pill">{{ route_values.distance_km }} km</span></div>
+  <div class="grid feature-grid">{% for item in route_result.scenarios %}<div class="feature-card"><span class="feature-icon {% if item.traffic == 'High' %}purple{% elif item.traffic == 'Low' %}green{% else %}cyan{% endif %}">{{ item.traffic }}</span>{% if item.selected %}<span class="badge green">Selected assumption</span>{% endif %}<h3 style="margin-top:10px">{{ "%.1f"|format(item.estimate) }} minutes</h3><p>Model estimate under {{ item.traffic|lower }} traffic conditions.</p></div>{% endfor %}</div>
+  <p class="footnote">Scenario estimates are hypothetical predictions from the fitted model—not live route ETAs. Changes reflect the traffic input only.</p>
+</section>
+{% endif %}
+{% endblock %}

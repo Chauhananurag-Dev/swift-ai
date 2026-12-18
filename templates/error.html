@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · SwiftShip{% endblock %}
+{% block breadcrumb %}ERROR{% endblock %}
+{% block content %}
+<section class="panel" style="max-width:640px;margin:50px auto;text-align:center;padding:45px">
+  <div class="eyebrow">REQUEST COULD NOT BE COMPLETED</div><h1 style="margin-top:12px">{{ code }}</h1><p class="muted">{{ message }}</p><a class="button" href="{{ url_for('home') }}">Return to overview</a>
+</section>
+{% endblock %}

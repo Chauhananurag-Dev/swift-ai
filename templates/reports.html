@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}PDF Reports · SwiftShip{% endblock %}
+{% block breadcrumb %}REPORT GENERATOR{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Portable analysis</div><h1>Generate a PDF report</h1><p>Build a shareable report with a prediction, model metrics, dataset summaries, and charts.</p></div><span class="pill">PDF · on demand</span></div>
+<div class="grid two-col">
+  <section class="form-card">
+    <h2>Prediction inputs</h2>
+    {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="form-grid">
+        {% for field, bounds in numeric_bounds.items() %}<div class="field"><label for="{{ field }}">{{ {"distance_km":"Distance (km)","preparation_time_min":"Preparation time (minutes)","courier_experience_yrs":"Courier experience (years)"}[field] }}</label><input id="{{ field }}" name="{{ field }}" type="number" min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="any" value="{{ defaults[field] }}" required></div>{% endfor %}
+        {% for field, options in choices.items() %}<div class="field"><label for="{{ field }}">{{ {"weather":"Weather","traffic_level":"Traffic","time_of_day":"Time of day","vehicle_type":"Vehicle"}[field] }}</label><select id="{{ field }}" name="{{ field }}">{% for option in options %}<option value="{{ option }}" {% if defaults[field] == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>{% endfor %}
+      </div>
+      <div class="form-actions"><button class="button" type="submit">Generate downloadable PDF</button></div>
+    </form>
+  </section>
+  <section class="panel"><div class="panel-head"><div><h2>Report contents</h2><p>Generated from the real bundled dataset and validated model.</p></div></div>
+    <div class="factor"><div class="factor-head"><span>Delivery prediction</span><span>✓ included</span></div></div>
+    <div class="factor"><div class="factor-head"><span>Dataset statistics & holdout metrics</span><span>✓ included</span></div></div>
+    <div class="factor"><div class="factor-head"><span>Permutation importance chart</span><span>✓ included</span></div></div>
+    <div class="factor"><div class="factor-head"><span>Delivery-time distribution</span><span>✓ included</span></div></div>
+    <div class="factor"><div class="factor-head"><span>Model comparison</span><span>✓ included</span></div></div>
+    <p class="footnote">The PDF notes that importance reflects predictive association, not causation, and that simulated tracking is not GPS telemetry.</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}AI Predictor · SwiftShip{% endblock %}
+{% block breadcrumb %}AI PREDICTOR{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Prediction workspace</div><h1>AI delivery predictor</h1><p>Estimate delivery duration from the dataset-backed regression pipeline.</p></div><span class="pill">{{ selected_model }} · {{ record_count }} records</span></div>
+<div class="notice">Estimates are trained from historical sample records and use supported input ranges. Risk is relative to the dataset's delivery-time percentiles; the data has no promised-ETA field.</div>
+<div class="form-layout" style="margin-top:16px">
+  <section class="form-card">
+    <h2>Delivery details</h2>
+    {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('predictor') }}">
+      <div class="form-grid">
+        {% for field, bounds in numeric_bounds.items() %}
+        <div class="field"><label for="{{ field }}">{{ {"distance_km":"Distance (km)","preparation_time_min":"Preparation time (minutes)","courier_experience_yrs":"Courier experience (years)"}[field] }}</label><input id="{{ field }}" name="{{ field }}" type="number" min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="any" required value="{{ form_values[field] }}"></div>
+        {% endfor %}
+        {% for field, options in choices.items() %}
+        <div class="field"><label for="{{ field }}">{{ {"weather":"Weather","traffic_level":"Traffic level","time_of_day":"Time of day","vehicle_type":"Vehicle type"}[field] }}</label><select id="{{ field }}" name="{{ field }}" required>{% for option in options %}<option value="{{ option }}" {% if form_values[field] == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+        {% endfor %}
+      </div>
+      <div class="form-actions"><button class="button" type="submit">✳ &nbsp;Predict delivery time</button></div>
+    </form>
+  </section>
+  <div>
+    {% if prediction %}
+    <section class="result-card">
+      <div class="eyebrow">MODEL ESTIMATE · {{ prediction.model }}</div>
+      <div class="prediction-number">{{ "%.1f"|format(prediction.delivery_time_min) }} <small>minutes</small></div>
+      <div class="result-badges"><span class="badge">{{ prediction.delivery_category }}</span><span class="badge {% if prediction.delay_risk == 'Elevated' %}red{% elif prediction.delay_risk == 'Moderate' %}amber{% else %}green{% endif %}">{{ prediction.delay_risk }} relative risk</span></div>
+      <p class="muted">{{ prediction.risk_basis }}</p>
+      <div class="divider"></div>
+      <h3>Input summary</h3>
+      <div class="summary-list">{% for field, value in prediction.input_summary.items() %}<div class="summary-item">{{ {"distance_km":"Distance (km)","preparation_time_min":"Preparation (min)","courier_experience_yrs":"Courier experience (yrs)","weather":"Weather","traffic_level":"Traffic","time_of_day":"Time of day","vehicle_type":"Vehicle"}[field] }}<b>{{ value }}</b></div>{% endfor %}</div>
+      <div class="divider"></div>
+      <div class="summary-list"><div class="summary-item">Holdout MAE<b>{{ "%.2f"|format(metrics.mae) }} min</b></div><div class="summary-item">Holdout R²<b>{{ "%.3f"|format(metrics.r2) }}</b></div></div>
+    </section>
+    {% else %}
+    <section class="result-card"><div class="eyebrow">READY WHEN YOU ARE</div><h2 style="margin-top:12px">A clear estimate, grounded in your inputs.</h2><p class="muted">Submit a delivery profile to receive an estimated time, percentile-based category, and a summary of the model inputs.</p><div class="divider"></div><div class="summary-list"><div class="summary-item">Current model<b>{{ selected_model }}</b></div><div class="summary-item">Validation MAE<b>{{ "%.2f"|format(metrics.mae) }} min</b></div></div></section>
+    {% endif %}
+    <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Global factor importance</h3><p>Holdout MAE change after shuffling each factor</p></div></div>
+      {% for item in importance_rows %}<div class="factor"><div class="factor-head"><span>{{ item.name }}</span><span>{{ "%.2f"|format(item.score) }} min</span></div><div class="track"><div class="bar" style="width:{{ item.width }}%"></div></div></div>{% endfor %}
+      <p class="footnote">Global predictive importance is not a per-delivery explanation and does not establish causality.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

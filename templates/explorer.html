@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dataset Explorer · SwiftShip{% endblock %}
+{% block breadcrumb %}DATASET EXPLORER{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">CSV quality & exploration</div><h1>Dataset explorer</h1><p>Inspect a delivery CSV without changing the bundled source dataset.</p></div><span class="pill">5 MB upload limit</span></div>
+<div class="notice">Uploads must include the delivery dataset columns used by SwiftShip. Files are stored under a unique generated name and are never written over the original CSV. Uploaded content is not used to retrain the production model.</div>
+<section class="panel" style="margin-top:16px">
+  <form method="post" enctype="multipart/form-data">
+    <div class="drop-zone"><div><div class="feature-icon" style="margin:0 auto 10px">↑</div><b>Select a delivery CSV</b><p>Expected target field: Delivery_Time_min · required delivery feature columns</p><input class="upload-input" type="file" name="file" accept=".csv,text/csv" required></div></div>
+    <div class="form-actions"><button class="button" type="submit">Analyze uploaded CSV</button></div>
+  </form>
+  {% if error %}<div class="notice error-notice" role="alert" style="margin-top:14px">{{ error }}</div>{% endif %}
+</section>
+{% if profile %}
+<div class="section-heading"><div><h2>Upload profile</h2><p>{{ profile.rows }} raw rows · {{ profile.columns }} columns · {{ clean_count }} complete rows with required model fields</p></div><a class="button secondary small" href="{{ url_for('download_processed_upload', token=token) }}">Download cleaned dataset ↓</a></div>
+<div class="grid stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>ROWS</span><i class="stat-icon">▤</i></div><strong class="stat-value">{{ "{:,}".format(profile.rows) }}</strong><div class="stat-caption">Records in uploaded file</div></div>
+  <div class="stat-card"><div class="stat-top"><span>COLUMNS</span><i class="stat-icon">▥</i></div><strong class="stat-value">{{ profile.columns }}</strong><div class="stat-caption">Fields in uploaded file</div></div>
+  <div class="stat-card"><div class="stat-top"><span>COMPLETE MODEL ROWS</span><i class="stat-icon">✓</i></div><strong class="stat-value">{{ "{:,}".format(clean_count) }}</strong><div class="stat-caption">Rows in cleaned download</div></div>
+  <div class="stat-card"><div class="stat-top"><span>FIELDS WITH MISSING VALUES</span><i class="stat-icon">!</i></div><strong class="stat-value">{{ profile.missing.values()|select("gt", 0)|list|length }}</strong><div class="stat-caption">Missingness reported below</div></div>
+</div>
+<div class="grid two-col">
+  <section class="panel"><div class="panel-head"><div><h2>Missing-value analysis</h2><p>Missing values are shown; the cleaned download excludes incomplete required model rows.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Column</th><th>Missing rows</th></tr></thead><tbody>{% for field, count in profile.missing.items() %}<tr><td>{{ field }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section class="panel"><div class="panel-head"><div><h2>Numerical delivery distribution</h2><p>Observed Delivery_Time_min values in the upload</p></div></div><div class="chart-wrap"><canvas id="delivery-chart"></canvas></div></section>
+</div>
+<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Numerical statistics</h2><p>Count, mean, standard deviation, quartiles, and range for numeric fields.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Statistic</th>{% for field in profile.numeric_stats %}<th>{{ field }}</th>{% endfor %}</tr></thead><tbody>{% for measure in ["count","mean","std","min","25%","50%","75%","max"] %}<tr><td>{{ measure }}</td>{% for field, values in profile.numeric_stats.items() %}<td>{% if values[measure] is not none %}{{ "%.2f"|format(values[measure]) }}{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Correlation heatmap</h2><p>Numeric columns · Pearson correlation</p></div></div>
+  {% if profile.correlation.columns %}
+  <div class="table-wrap"><div class="heatmap" style="--columns:{{ profile.correlation.columns|length }}">
+    <div class="heat-row"><div class="heat-label"></div>{% for column in profile.correlation.columns %}<div class="heat-cell" style="background:#17233a">{{ column }}</div>{% endfor %}</div>
+    {% for row in profile.correlation["values"] %}<div class="heat-row"><div class="heat-label">{{ profile.correlation.columns[loop.index0] }}</div>{% for value in row %}<div class="heat-cell" style="background:rgba(99,102,241,{{ 0.12 + ((value|abs) * 0.7) }})" title="{{ "%.3f"|format(value) }}">{{ "%.2f"|format(value) }}</div>{% endfor %}</div>{% endfor %}
+  </div></div>
+  {% else %}<div class="empty">No numeric columns available for correlation.</div>{% endif %}
+</section>
+<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>CSV preview</h2><p>First 12 rows of the source upload</p></div></div>
+  <div class="table-wrap"><table><thead><tr>{% for column in profile.preview[0].keys() %}<th>{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for row in profile.preview %}<tr>{% for value in row.values() %}<td>{{ value if value is not none else "—" }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<script id="chart-data" type="application/json">{{ chart_data|safe }}</script>
+{% endif %}
+{% endblock %}

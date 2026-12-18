@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Model Lab · SwiftShip{% endblock %}
+{% block breadcrumb %}MODEL LAB{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Same split · same preprocessing</div><h1>Regression model lab</h1><p>Compare candidates on one held-out test set using the existing feature pipeline.</p></div><span class="pill">Selected · {{ selected_model }}</span></div>
+<div class="notice">Each candidate uses the same 80/20 split and categorical one-hot preprocessing. The winner is selected by lowest holdout MAE; displayed scores are for model comparison and may be optimistic after selection. The chosen fitted pipeline is cached in <code>models/delivery_model.joblib</code>, not retrained on each page request.</div>
+<div class="grid two-col" style="margin-top:16px">
+  <section class="panel"><div class="panel-head"><div><h2>MAE and RMSE</h2><p>Minutes · lower is better</p></div></div><div class="chart-wrap"><canvas id="model-chart"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Full holdout comparison</h2><p>All metrics use the same test observations.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Model</th><th>MAE ↓</th><th>MSE</th><th>RMSE</th><th>R²</th></tr></thead><tbody>{% for row in comparison %}<tr><td>{% if row.model == selected_model %}<span class="badge green">Selected</span> {% endif %}{{ row.model }}</td><td>{{ "%.2f"|format(row.mae) }}</td><td>{{ "%.2f"|format(row.mse) }}</td><td>{{ "%.2f"|format(row.rmse) }}</td><td>{{ "%.3f"|format(row.r2) }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+<script id="chart-data" type="application/json">{{ {"models":comparison}|tojson }}</script>
+<p class="footnote">No data is used for model selection outside the stated holdout comparison. For stronger performance claims, evaluate on a separate untouched test set or repeated cross-validation.</p>
+{% endblock %}

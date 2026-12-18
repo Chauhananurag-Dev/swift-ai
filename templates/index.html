@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Time Prediction</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", sans-serif;
+      color: #17212b;
+      background: #f3f6f7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: 0 auto; padding: 38px 22px 56px; }
+    .eyebrow { color: #087e70; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3rem); }
+    .intro { color: #53616b; max-width: 700px; line-height: 1.6; }
+    .notice { margin: 24px 0; padding: 15px 18px; border: 1px solid #b9ded5; border-radius: 12px; background: #eaf7f3; color: #184d42; line-height: 1.5; }
+    .layout { display: grid; grid-template-columns: minmax(270px, .85fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+    .card { padding: 22px; border: 1px solid #e2e8e9; border-radius: 16px; background: white; box-shadow: 0 8px 24px #17212b0a; }
+    h2 { margin: 0 0 18px; font-size: 1.15rem; }
+    label { display: block; margin: 14px 0 6px; color: #394750; font-size: .9rem; font-weight: 600; }
+    input, select { width: 100%; padding: 10px 11px; border: 1px solid #cbd5d8; border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+    input:focus, select:focus { outline: 2px solid #81c9bf; border-color: #087e70; }
+    button { width: 100%; margin-top: 20px; padding: 12px; border: 0; border-radius: 9px; background: #087e70; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #06695e; }
+    .error { margin: 14px 0 0; padding: 11px; border-radius: 8px; background: #ffeded; color: #9c2929; }
+    .result { margin-bottom: 20px; padding: 18px; border-radius: 12px; background: #e8f6f2; }
+    .result strong { display: block; margin-top: 3px; color: #075e54; font-size: 2.4rem; }
+    .muted, .fine-print { color: #65737d; font-size: .88rem; line-height: 1.5; }
+    .metric-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 12px; }
+    .metric-row b { color: #263640; }
+    .factor { margin: 14px 0; }
+    .factor-head { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; }
+    .track { height: 9px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #edf1f2; }
+    .bar { height: 100%; border-radius: inherit; background: #20a18e; }
+    details { margin-top: 20px; }
+    summary { cursor: pointer; font-weight: 700; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    th, td { padding: 8px; border-bottom: 1px solid #e7ecee; text-align: left; white-space: nowrap; }
+    th { color: #53616b; }
+    @media (max-width: 720px) { main { padding: 26px 15px; } .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Regression analysis</div>
+    <h1>Delivery Time Prediction</h1>
+    <p class="intro">Estimate delivery duration using the provided food delivery records, including distance, conditions, vehicle, preparation time, and courier experience.</p>
+    <div class="notice"><b>Dataset:</b> {{ source_name }} — {{ record_count }} complete records used. Rows with missing model inputs are excluded. {{ target_name }} is the model target; Order_ID is not used as a predictor.</div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Delivery details</h2>
+        <form method="post">
+          {% for field, bounds in numeric_bounds.items() %}
+          <label for="{{ field }}">
+            {% if field == "distance_km" %}Distance (km)
+            {% elif field == "preparation_time_min" %}Preparation time (minutes)
+            {% else %}Courier experience (years){% endif %}
+          </label>
+          <input id="{{ field }}" name="{{ field }}" type="number" min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="any" required value="{{ form_values[field] }}">
+          {% endfor %}
+
+          {% for field, options in choices.items() %}
+          <label for="{{ field }}">
+            {% if field == "weather" %}Weather
+            {% elif field == "traffic_level" %}Traffic level
+            {% elif field == "time_of_day" %}Time of day
+            {% else %}Vehicle type{% endif %}
+          </label>
+          <select id="{{ field }}" name="{{ field }}" required>
+            {% for option in options %}
+            <option value="{{ option }}" {% if form_values[field] == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+          {% endfor %}
+
+          <button type="submit">Estimate delivery time</button>
+          {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        </form>
+      </section>
+
+      <section>
+        <div class="card">
+          {% if prediction is not none %}
+          <div class="result">
+            Estimated delivery time
+            <strong>{{ "%.1f"|format(prediction) }} min</strong>
+          </div>
+          {% else %}
+          <h2>Estimated delivery time</h2>
+          <p class="muted">Enter the delivery details and submit to see a model estimate.</p>
+          {% endif %}
+          <div class="metric-row">
+            <span>Holdout MAE <b>{{ "%.1f"|format(metrics.mae) }} min</b></span>
+            <span>Holdout R² <b>{{ "%.2f"|format(metrics.r2) }}</b></span>
+          </div>
+          <p class="fine-print">Metrics are calculated on a held-out test portion of this dataset.</p>
+        </div>
+
+        <div class="card" style="margin-top: 20px">
+          <h2>Largest modeled factors</h2>
+          <p class="muted">Permutation importance is the increase in holdout MAE after shuffling one factor. It describes predictive association in this dataset, not causation.</p>
+          {% for item in importance_rows %}
+          <div class="factor">
+            <div class="factor-head"><span>{{ item.name }}</span><span>{{ "%.2f"|format(item.score) }} min MAE change</span></div>
+            <div class="track"><div class="bar" style="width: {{ item.width }}%"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <details class="card">
+      <summary>Preview of the supplied dataset</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>{% for field in sample_rows[0].keys() %}<th>{{ field }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for row in sample_rows %}<tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

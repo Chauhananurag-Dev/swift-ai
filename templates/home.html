@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}SwiftShip AI · Logistics intelligence{% endblock %}
+{% block breadcrumb %}OVERVIEW{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">SMART LOGISTICS · MODEL {{ selected_model }}</div>
+    <h1>Smarter deliveries.<br>Faster decisions.<br><span class="gradient-text">Powered by AI.</span></h1>
+    <p class="lead">Predict delivery times, explore operational patterns, and turn delivery records into clearer logistics decisions.</p>
+    <div class="hero-actions">
+      <a class="button" href="#platform">Explore platform <span>↓</span></a>
+      <a class="button secondary" href="{{ url_for('predictor') }}">Predict a delivery <span>↗</span></a>
+    </div>
+  </div>
+  <div class="hero-visual" aria-label="Illustration of a simulated delivery route">
+    <div class="route-orbit"></div><div class="route-line"></div>
+    <span class="pin one">A</span><span class="pin two">B</span>
+    <div class="floating-stat">Holdout model error<b>{{ "%.1f"|format(stats.holdout_mae_min) }} min MAE</b></div>
+    <div class="shipment-card"><small>DELIVERY MODEL</small><b>{{ stats.total_deliveries }} records</b><span class="tag">● Dataset-backed estimates</span></div>
+  </div>
+</section>
+
+<section class="grid stats-grid" aria-label="Dataset statistics">
+  <div class="stat-card"><div class="stat-top"><span>DELIVERIES ANALYZED</span><i class="stat-icon">▤</i></div><strong class="stat-value">{{ "{:,}".format(stats.total_deliveries) }}</strong><div class="stat-caption">Complete records in supplied dataset</div></div>
+  <div class="stat-card"><div class="stat-top"><span>AVERAGE DELIVERY</span><i class="stat-icon">◷</i></div><strong class="stat-value">{{ "%.1f"|format(stats.average_delivery_min) }} <small style="font:400 11px var(--font);color:var(--muted)">min</small></strong><div class="stat-caption">Observed dataset average · not live</div></div>
+  <div class="stat-card"><div class="stat-top"><span>75TH PERCENTILE</span><i class="stat-icon">⌁</i></div><strong class="stat-value">{{ "%.1f"|format(stats.p75_delivery_min) }} <small style="font:400 11px var(--font);color:var(--muted)">min</small></strong><div class="stat-caption">Dataset benchmark · no promised ETA field</div></div>
+  <div class="stat-card"><div class="stat-top"><span>HOLDOUT MAE</span><i class="stat-icon">✳</i></div><strong class="stat-value">{{ "%.1f"|format(stats.holdout_mae_min) }} <small style="font:400 11px var(--font);color:var(--muted)">min</small></strong><div class="stat-caption">Prediction error on test split</div></div>
+</section>
+
+<div class="notice">All headline statistics and analytics below are calculated from the bundled delivery dataset. Shipment progress and route alternatives are clearly marked as simulations; no live GPS, mapping, or traffic integration is connected.</div>
+
+<section id="platform">
+  <div class="section-heading"><div><h2>One platform. Clearer operations.</h2><p>Explore the delivery intelligence workspace.</p></div><a class="button secondary small" href="{{ url_for('analytics_page') }}">Open analytics ↗</a></div>
+  <div class="grid feature-grid">
+    <a class="feature-card" href="{{ url_for('predictor') }}"><span class="feature-icon">✳</span><h3>AI delivery predictor</h3><p>Estimate delivery duration using the existing dataset-trained model and its actual feature pipeline.</p></a>
+    <a class="feature-card" href="{{ url_for('tracking_page') }}"><span class="feature-icon cyan">⌖</span><h3>Shipment tracking</h3><p>Create a shipment record and view a persistent, explicitly simulated progress timeline.</p></a>
+    <a class="feature-card" href="{{ url_for('analytics_page') }}"><span class="feature-icon green">▥</span><h3>Logistics analytics</h3><p>Explore observed delivery times by traffic, weather, vehicle, hour band, and preparation time.</p></a>
+    <a class="feature-card" href="{{ url_for('intelligence_page') }}"><span class="feature-icon purple">⌁</span><h3>Delay intelligence</h3><p>Review model permutation importance and observed delivery-time relationships without causal claims.</p></a>
+    <a class="feature-card" href="{{ url_for('route_insights') }}"><span class="feature-icon cyan">⤳</span><h3>Route scenarios</h3><p>Compare traffic-level estimates for a distance. Route paths are illustrative, not mapped routes.</p></a>
+    <a class="feature-card" href="{{ url_for('explorer') }}"><span class="feature-icon green">▤</span><h3>Dataset explorer</h3><p>Upload a compatible CSV to inspect its quality, numerical profile, and correlations.</p></a>
+    <a class="feature-card" href="{{ url_for('models_page') }}"><span class="feature-icon purple">⌘</span><h3>Model lab</h3><p>Compare four regressors using identical holdout metrics; the selected model is cached.</p></a>
+    <a class="feature-card" href="{{ url_for('reports_page') }}"><span class="feature-icon">▧</span><h3>PDF reports</h3><p>Download a report with a prediction, dataset metrics, comparison results, and charts.</p></a>
+    <a class="feature-card" href="#workflow"><span class="feature-icon cyan">↗</span><h3>Explainable workflow</h3><p>Inspect the feature set, validation approach, and limitations behind the estimates.</p></a>
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="section-heading"><div><h2>How it works</h2><p>From delivery inputs to practical insights.</p></div></div>
+  <div class="process-row">
+    <div class="process-step"><b>01 · INPUT DATA</b><small>Distance, conditions, vehicle, preparation, and courier experience.</small></div>
+    <div class="process-step"><b>02 · ML PIPELINE</b><small>Numeric fields and one-hot categorical features feed a holdout-validated regressor.</small></div>
+    <div class="process-step"><b>03 · PREDICTION</b><small>Estimated duration is categorized against the observed data distribution.</small></div>
+    <div class="process-step"><b>04 · INSIGHTS</b><small>Descriptive analytics and permutation importance surface predictive patterns.</small></div>
+  </div>
+</section>
+
+<div class="section-heading" id="about"><div><h2>Designed for real operations</h2><p>Clear signals, transparent assumptions, and an extensible architecture.</p></div></div>
+<div class="grid feature-grid">
+  <div class="feature-card"><span class="feature-icon">✳</span><h3>Machine learning</h3><p>Reuses the trained pipeline and reports holdout metrics with the selected model.</p></div>
+  <div class="feature-card"><span class="feature-icon cyan">▥</span><h3>Predictive analytics</h3><p>Group-level summaries use observed dataset records, not fabricated sample values.</p></div>
+  <div class="feature-card"><span class="feature-icon green">⌁</span><h3>Operational intelligence</h3><p>Patterns are presented as associations to support investigation, not causal proof.</p></div>
+</div>
+{% endblock %}

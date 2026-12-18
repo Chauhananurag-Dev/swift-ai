@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Shipment Tracking · SwiftShip{% endblock %}
+{% block breadcrumb %}SHIPMENT TRACKING{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Local SQLite · persistent on local disk</div><h1>Shipment tracking</h1><p>Create a shipment record and look it up by its generated ID.</p></div><span class="pill">Simulated progress</span></div>
+<div class="notice">Tracking progress and ETA are a demonstration derived from the predicted duration. This app has no GPS feed, carrier integration, or live location updates. On Vercel, local SQLite storage is temporary; use a persistent database for production tracking.</div>
+<div class="grid two-col" style="margin-top:16px">
+  <section class="form-card">
+    <h2>Create a shipment</h2>
+    {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="form-grid">
+        <div class="field"><label for="pickup">Pickup location</label><input id="pickup" name="pickup" maxlength="120" required placeholder="e.g. North distribution hub"></div>
+        <div class="field"><label for="destination">Destination</label><input id="destination" name="destination" maxlength="120" required placeholder="e.g. Central district"></div>
+        {% for field, bounds in numeric_bounds.items() %}<div class="field"><label for="{{ field }}">{{ {"distance_km":"Distance (km)","preparation_time_min":"Preparation time (minutes)","courier_experience_yrs":"Courier experience (years)"}[field] }}</label><input id="{{ field }}" name="{{ field }}" type="number" min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="any" value="{{ defaults[field] }}" required></div>{% endfor %}
+        {% for field, options in choices.items() %}<div class="field"><label for="{{ field }}">{{ {"weather":"Weather","traffic_level":"Traffic","time_of_day":"Time of day","vehicle_type":"Vehicle"}[field] }}</label><select id="{{ field }}" name="{{ field }}">{% for option in options %}<option value="{{ option }}" {% if defaults[field] == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>{% endfor %}
+      </div>
+      <div class="form-actions"><button class="button" type="submit">Create and track shipment</button></div>
+    </form>
+  </section>
+  <div>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Find a shipment</h2><p>Enter the shipment ID to view its current simulated timeline.</p></div></div>
+      <form class="search-form" method="get" action="{{ url_for('tracking_page') }}"><input name="id" required placeholder="SS-XXXXXXXXXX"><button class="button small" type="submit">Track</button></form>
+    </section>
+    {% if shipment %}
+    <section class="result-card" style="margin-top:15px">
+      <div class="eyebrow">SHIPMENT · {{ shipment.status }}</div><div class="tracking-id">{{ shipment.shipment_id }}</div>
+      <div class="summary-list"><div class="summary-item">Pickup<b>{{ shipment.pickup }}</b></div><div class="summary-item">Destination<b>{{ shipment.destination }}</b></div><div class="summary-item">Distance<b>{{ "%.1f"|format(shipment.distance_km) }} km</b></div><div class="summary-item">Estimated time<b>{{ "%.1f"|format(shipment.estimated_delivery_min) }} min</b></div></div>
+      <div class="divider"></div><div class="eyebrow">SIMULATED DELIVERY TIMELINE</div>
+      <div class="timeline">{% for stage in shipment.timeline %}<div class="timeline-step {% if stage.complete %}complete{% endif %}">{{ stage.label }}</div>{% endfor %}</div>
+      <p class="footnote">Estimated arrival: {{ shipment.eta }} · Timeline advances from creation time and does not report a live vehicle position.</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Recent shipments</h2><p>Latest records stored in the configured SQLite database</p></div></div>
+  {% if shipments %}<div class="table-wrap"><table><thead><tr><th>Tracking ID</th><th>Pickup → destination</th><th>Distance</th><th>Estimate</th><th>Status</th><th></th></tr></thead><tbody>{% for item in shipments %}<tr><td>{{ item.shipment_id }}</td><td>{{ item.pickup }} → {{ item.destination }}</td><td>{{ "%.1f"|format(item.distance_km) }} km</td><td>{{ "%.1f"|format(item.estimated_delivery_min) }} min</td><td>{{ item.status }}</td><td><a class="button secondary small" href="{{ url_for('tracking_page', id=item.shipment_id) }}">View</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No shipments yet. Create one above to get started.</div>{% endif %}
+</section>
+{% endblock %}

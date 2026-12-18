@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Analytics · SwiftShip{% endblock %}
+{% block breadcrumb %}LOGISTICS ANALYTICS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Observed data · {{ analytics.stats.total_deliveries }} deliveries</div><h1>Logistics analytics</h1><p>Explore measured delivery-time patterns in the bundled dataset.</p></div><span class="pill">{{ analytics.stats.total_deliveries }} complete records</span></div>
+<div class="grid stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>AVERAGE TIME</span><i class="stat-icon">◷</i></div><strong class="stat-value">{{ "%.1f"|format(analytics.stats.average_delivery_min) }} min</strong><div class="stat-caption">Observed mean delivery time</div></div>
+  <div class="stat-card"><div class="stat-top"><span>MEDIAN TIME</span><i class="stat-icon">⌁</i></div><strong class="stat-value">{{ "%.1f"|format(analytics.stats.median_delivery_min) }} min</strong><div class="stat-caption">Middle observed delivery</div></div>
+  <div class="stat-card"><div class="stat-top"><span>P75 BENCHMARK</span><i class="stat-icon">▥</i></div><strong class="stat-value">{{ "%.1f"|format(analytics.stats.p75_delivery_min) }} min</strong><div class="stat-caption">Not an on-time delivery target</div></div>
+  <div class="stat-card"><div class="stat-top"><span>HOLDOUT MAE</span><i class="stat-icon">✳</i></div><strong class="stat-value">{{ "%.1f"|format(analytics.stats.holdout_mae_min) }} min</strong><div class="stat-caption">Model prediction error</div></div>
+</div>
+<div class="notice">The source does not contain an SLA or promised-delivery timestamp. Therefore this dashboard reports observed durations and dataset percentiles—not an “on-time rate” or verified late-delivery count.</div>
+<div class="grid two-col" style="margin-top:16px">
+  <section class="panel"><div class="panel-head"><div><h2>Delivery-time distribution</h2><p>Observed record count by duration range</p></div></div><div class="chart-wrap"><canvas id="delivery-chart" aria-label="Observed delivery time distribution"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Traffic impact</h2><p>Mean delivery duration across observed traffic levels</p></div></div><div class="chart-wrap"><canvas id="traffic-chart" aria-label="Average delivery by traffic"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Weather patterns</h2><p>Mean duration by recorded weather category</p></div></div><div class="chart-wrap"><canvas id="weather-chart" aria-label="Average delivery by weather"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Vehicle performance</h2><p>Mean duration by vehicle type</p></div></div><div class="chart-wrap"><canvas id="vehicle-chart" aria-label="Average delivery by vehicle"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Time-of-day analysis</h2><p>Mean observed duration by time-of-day category</p></div></div><div class="chart-wrap"><canvas id="time-chart" aria-label="Average delivery by time of day"></canvas></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Preparation-time analysis</h2><p>Mean delivery duration across preparation-time bands</p></div></div><div class="chart-wrap"><canvas id="prep-chart" aria-label="Average delivery by preparation time"></canvas></div></section>
+</div>
+<script id="chart-data" type="application/json">{{ chart_data|safe }}</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <title>{% block title %}SwiftShip AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark">S</span>
+        <span><b>SwiftShip</b><small>AI LOGISTICS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}"><span>◈</span> Overview</a>
+        <a href="{{ url_for('home') }}#platform"><span>✦</span> Features</a>
+        <a href="{{ url_for('predictor') }}" class="{% if request.endpoint == 'predictor' %}active{% endif %}"><span>✳</span> AI Predictor</a>
+        <a href="{{ url_for('tracking_page') }}" class="{% if request.endpoint == 'tracking_page' %}active{% endif %}"><span>⌖</span> Shipment tracking</a>
+        <a href="{{ url_for('analytics_page') }}" class="{% if request.endpoint == 'analytics_page' %}active{% endif %}"><span>▥</span> Analytics</a>
+        <a href="{{ url_for('intelligence_page') }}" class="{% if request.endpoint == 'intelligence_page' %}active{% endif %}"><span>⌁</span> Delay intelligence</a>
+        <a href="{{ url_for('route_insights') }}" class="{% if request.endpoint == 'route_insights' %}active{% endif %}"><span>⤳</span> Route insights</a>
+        <a href="{{ url_for('explorer') }}" class="{% if request.endpoint == 'explorer' %}active{% endif %}"><span>▤</span> Dataset explorer</a>
+        <a href="{{ url_for('models_page') }}" class="{% if request.endpoint == 'models_page' %}active{% endif %}"><span>⌘</span> Model lab</a>
+        <a href="{{ url_for('reports_page') }}" class="{% if request.endpoint == 'reports_page' %}active{% endif %}"><span>▧</span> Reports</a>
+        <a href="{{ url_for('home') }}#about"><span>◎</span> About</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-dot"></div>
+        <div><b>Model ready</b><small>Dataset-backed · {{ selected_model|default("Random Forest") }}</small></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">S</span><b>SwiftShip AI</b></div>
+        <div class="breadcrumb">SMART LOGISTICS <span>/</span> {% block breadcrumb %}OVERVIEW{% endblock %}</div>
+        <div class="top-actions">
+          <a class="top-link" href="{{ github_url }}" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+          <a class="top-link" href="{{ url_for('predictor') }}">New prediction <span>↗</span></a>
+        </div>
+      </header>
+      <div class="page-content">{% block content %}{% endblock %}</div>
+      <footer class="footer"><span>SwiftShip AI · Smart logistics intelligence</span><span>Observed-data analysis · no live GPS or traffic feed</span></footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
