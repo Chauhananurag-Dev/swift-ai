@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # SwiftShip AI — Smart Logistics & Delivery Intelligence
 
 SwiftShip AI is a Flask-based delivery intelligence portfolio app. It combines
@@ -141,8 +140,9 @@ validated against the bundled training data.
 
 Vercel's current Python runtime supports Flask applications. This repository
 exports a top-level `app` from root `app.py`; the Python build hook in
-`pyproject.toml` prepares the model artifact. A custom `vercel.json` rewrite is
-not required for this standard Flask entry point.
+`pyproject.toml` declares the runtime dependencies and prepares the model
+artifact. Keep its dependency list synchronized with `requirements.txt`. A
+custom `vercel.json` rewrite is not required for this standard Flask entry point.
 
 1. Push the repository to GitHub and import it in Vercel.
 2. Keep the project root as the Vercel Root Directory.
@@ -191,7 +191,3 @@ tests/                  Model, route, upload, API, and report tests
 - Use time-aware validation and a truly untouched final test set.
 - Use managed PostgreSQL for multi-instance shipment persistence.
 - Add model monitoring, drift alerts, and scheduled retraining.
-=======
-# SWIFT-AI
-SwiftShip AI is an AI-powered Smart Logistics and Delivery Intelligence Platform designed to predict delivery times, analyze logistics performance, and identify the major factors responsible for delivery delays. The platform uses Machine Learning and Data Analytics to provide accurate delivery estimates based on multiple parameters.
->>>>>>> 6f780ff547e1312a371852acb833d74d4bc1dcf5
