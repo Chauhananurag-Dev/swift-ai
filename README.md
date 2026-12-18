@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SwiftShip AI — Smart Logistics & Delivery Intelligence
 
 SwiftShip AI is a Flask-based delivery intelligence portfolio app. It combines
@@ -190,3 +191,7 @@ tests/                  Model, route, upload, API, and report tests
 - Use time-aware validation and a truly untouched final test set.
 - Use managed PostgreSQL for multi-instance shipment persistence.
 - Add model monitoring, drift alerts, and scheduled retraining.
+=======
+# SWIFT-AI
+SwiftShip AI is an AI-powered Smart Logistics and Delivery Intelligence Platform designed to predict delivery times, analyze logistics performance, and identify the major factors responsible for delivery delays. The platform uses Machine Learning and Data Analytics to provide accurate delivery estimates based on multiple parameters.
+>>>>>>> 6f780ff547e1312a371852acb833d74d4bc1dcf5
